@@ -1,0 +1,68 @@
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from config import settings
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Manage application startup and shutdown."""
+    app.state.ready = True
+    yield
+    app.state.ready = False
+
+
+app = FastAPI(
+    title=settings.app_name,
+    version=settings.app_version,
+    description="Gold Bot AI backend API",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    openapi_url="/openapi.json",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.get("/", tags=["System"])
+async def root():
+    return {
+        "application": settings.app_name,
+        "version": settings.app_version,
+        "status": "operational",
+    }
+
+
+@app.get("/health", tags=["System"])
+async def health(request: Request):
+    return {
+        "status": "healthy",
+        "application": settings.app_name,
+        "version": settings.app_version,
+        "ready": getattr(request.app.state, "ready", False),
+    }
+
+
+@app.exception_handler(Exception)
+async def internal_error_handler(
+    request: Request,
+    exc: Exception,
+):
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": "Internal server error",
+            "message": "An unexpected error occurred.",
+        },
+    )
