@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from main import app
+from config import settings
 
 client = TestClient(app)
 
@@ -27,3 +28,21 @@ def test_paper_account_has_no_broker():
     data = client.get("/api/v1/paper/account").json()
     assert data["mode"] == "PAPER ONLY"
     assert data["cash_balance"] == 10000.0
+
+
+def test_chart_upload_rejects_non_image():
+    response = client.post(
+        "/api/v1/chart/inspect",
+        files={"file": ("notes.txt", b"not an image", "text/plain")},
+    )
+    assert response.status_code == 415
+
+
+def test_chart_upload_requires_ai_configuration():
+    if settings.ai_api_key:
+        return
+    response = client.post(
+        "/api/v1/chart/inspect",
+        files={"file": ("chart.png", b"fake png bytes", "image/png")},
+    )
+    assert response.status_code == 503
