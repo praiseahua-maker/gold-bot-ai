@@ -1,20 +1,21 @@
 # Gold Bot AI
 
-A responsive XAUUSD educational market dashboard with transparent technical indicators and a paper-account demonstration.
+A responsive XAUUSD educational market dashboard with technical-indicator explanations, a paper-account demonstration, and optional AI-assisted chart screenshot descriptions.
 
-## Current scope
+## Features
 
 - FastAPI backend with health and metadata endpoints.
-- Responsive mobile-friendly dashboard at `/app/`.
-- Demonstration XAUUSD candles, clearly labelled as non-live data.
+- Responsive dashboard at `/app/`.
+- Chart screenshot inspector at `/app/chart-analysis.html`.
+- Optional vision-based descriptions of visible chart structure and legible indicators.
+- Demonstration XAUUSD candles, explicitly labelled as non-live data.
 - SMA 5, SMA 14 and RSI 14 calculations.
-- Rule-based explanation of indicator context.
 - Illustrative paper account with no real funds.
-- Automated API smoke tests.
+- API smoke tests and GitHub Actions workflow.
 
 ## Important limitations
 
-This repository does **not** connect to a broker, fetch live quotes, execute orders, or provide personalized investment recommendations. Demonstration prices are fictional sample data and must not be used to make financial decisions. No trading system can guarantee accuracy or profits.
+The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, or personalised trading advice. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
 
 ## Run locally
 
@@ -28,15 +29,28 @@ pip install -r requirements.txt
 uvicorn main:app --reload
 ```
 
+On Windows, activate with `.venv\\Scripts\\activate`.
+
 Open:
 
 - Dashboard: http://127.0.0.1:8000/app/
-- API documentation: http://127.0.0.1:8000/docs
-- Health check: http://127.0.0.1:8000/health
+- Chart inspector: http://127.0.0.1:8000/app/chart-analysis.html
+- API docs: http://127.0.0.1:8000/docs
+- Health: http://127.0.0.1:8000/health
 
-On Windows, activate the environment with `.venv\\Scripts\\activate`.
+## Enable screenshot explanations
 
-## Run tests
+The chart inspector requires a server-side OpenAI API key. Set `AI_API_KEY` in the backend environment. Never put the key in frontend JavaScript or commit it to GitHub.
+
+Example for a local shell:
+
+```bash
+export AI_API_KEY="your-key"
+```
+
+Then restart the backend. Without this key, the chart upload endpoint returns a clear configuration message. API usage may incur charges; check provider pricing before enabling it.
+
+## Tests
 
 From the `backend` directory:
 
@@ -44,6 +58,6 @@ From the `backend` directory:
 pytest -q
 ```
 
-## Configuration
+## Live market data
 
-Optional environment settings are defined in `backend/config.py`. Do not commit API keys, passwords, broker credentials, or other secrets.
+Live XAUUSD and USD macro data are not connected yet. A licensed market-data provider and its credentials are required. Do not treat the demonstration series as current prices.
