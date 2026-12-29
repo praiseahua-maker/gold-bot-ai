@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d18"><title>Gold Bot AI — Market Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#151f30;--line:#263247;--text:#eef3fb;--muted:#91a0b6;--gold:#e7bd68;--green:#49c69a;--red:#ef7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1b2940 0,transparent 34%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1180px)/2));position:sticky;top:0;background:#090d18eF;backdrop-filter:blur(12px);z-index:3}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#f1d18a,#a87931);color:#17120a;display:grid;place-items:center;font-weight:900}.muted{color:var(--muted)}.pill{border:1px solid #6c552c;color:var(--gold);padding:7px 11px;border-radius:99px;font-size:12px;font-weight:700}
+main{max-width:1180px;margin:30px auto;padding:0 22px}.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}h1{font-size:clamp(27px,4vw,38px);margin:7px 0 6px;letter-spacing:-1px}p{margin:0;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:linear-gradient(145deg,#141e2e,#101725);border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.price{grid-column:span 5}.analysis{grid-column:span 7}.chart{grid-column:span 8}.indicators{grid-column:span 4}.wide{grid-column:span 12}.label{font-size:12px;color:var(--muted)}.big{font-size:clamp(32px,5vw,45px);font-weight:750;letter-spacing:-1.7px;margin:9px 0}.gold{color:var(--gold)}.change{color:var(--green);font-size:13px}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.card h2{font-size:15px;margin:0}.tag{font-size:11px;border-radius:7px;background:#263044;padding:5px 8px;color:#c4d0e0}.classification{font-size:22px;font-weight:700;margin:12px 0;color:var(--gold)}.indicator{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.indicator:last-child{border:0}.indicator strong{font-variant-numeric:tabular-nums}.chartbox{height:230px;width:100%}svg{width:100%;height:100%;overflow:visible}.axis{stroke:#344156;stroke-width:1}.line{fill:none;stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.area{fill:url(#shade)}.note{font-size:12px;color:var(--muted);margin-top:13px}.notice{border:1px solid #65512e;background:#211c13;border-radius:12px;padding:13px 15px;color:#d9c49a;font-size:12px;line-height:1.5}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#1a2638;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}.btn:hover{border-color:var(--gold)}footer{padding:25px 0 10px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:760px){header{padding:0 17px}main{margin:22px auto;padding:0 15px}.intro{align-items:start;flex-direction:column}.price,.analysis,.chart,.indicators{grid-column:span 12}.card{padding:16px}.chartbox{height:190px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">G</div><span>GOLD BOT <span class="gold">AI</span></span></div><div class="pill">EDUCATION MODE · PAPER ONLY</div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">Market intelligence workspace</div><h1>XAUUSD Market Lab</h1><p class="muted">Understand price movement with transparent technical indicators.</p></div><div class="muted" id="updated">Loading demonstration data…</div></section>
+<section class="grid">
+<article class="card price"><div class="cardhead"><h2>Gold / US Dollar</h2><span class="tag">XAUUSD</span></div><div class="label">DEMONSTRATION PRICE · NOT LIVE</div><div class="big" id="price">—</div><div class="change" id="change">Waiting for data</div><p class="note">Illustrative sample values only. Not a market quote.</p></article>
+<article class="card analysis"><div class="cardhead"><h2>AI-assisted market summary</h2><span class="tag">RULE-BASED</span></div><div class="classification" id="outlook">Analysing…</div><p id="explanation" class="muted">Calculating indicator context.</p><p class="note">This is an educational description of sample data, not a forecast or instruction to trade.</p></article>
+<article class="card chart"><div class="cardhead"><h2>Price history</h2><span class="tag">SAMPLE SERIES</span></div><div class="chartbox"><svg id="chart" viewBox="0 0 700 230" role="img" aria-label="Illustrative XAUUSD sample price line"><defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e7bd68" stop-opacity=".24"/><stop offset="1" stop-color="#e7bd68" stop-opacity="0"/></linearGradient></defs><path class="axis" d="M0 30H700 M0 90H700 M0 150H700 M0 210H700"/><path id="area" class="area"/><path id="line" class="line"/></svg></div><p class="note">A fixed demonstration series. Connect a properly licensed data provider before using real market data.</p></article>
+<article class="card indicators"><div class="cardhead"><h2>Technical indicators</h2><span class="tag">14-PERIOD</span></div><div class="indicator"><span class="muted">SMA 5</span><strong id="sma5">—</strong></div><div class="indicator"><span class="muted">SMA 14</span><strong id="sma14">—</strong></div><div class="indicator"><span class="muted">RSI 14</span><strong id="rsi">—</strong></div></article>
+<article class="card wide"><div class="cardhead"><h2>Paper account</h2><span class="tag">NO REAL FUNDS</span></div><div class="grid"><div style="grid-column:span 5"><div class="label">Illustrative starting balance</div><div class="big gold" id="balance">$10,000.00</div></div><div style="grid-column:span 7;display:flex;align-items:center"><div class="notice">The paper account is a demonstration only. It does not connect to a broker, place orders, or use real money.</div></div></div></article>
+<article class="card wide"><div class="cardhead"><h2>Workspace controls</h2><span class="tag">SYSTEM</span></div><div class="actions"><button class="btn" id="refresh">Refresh demo analysis</button><button class="btn" id="about">About this dashboard</button></div><p class="note" id="status" aria-live="polite">Connecting to the local API…</p></article>
+</section>
+<footer>Gold Bot AI · Learning and simulation only · No financial advice · No live execution</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function load(){
+  $('status').textContent='Loading demonstration data…';
+  try{
+    const [m,a,p]=await Promise.all(['/api/v1/market/xauusd','/api/v1/analysis/xauusd','/api/v1/paper/account'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error('API request failed');return r.json()})));
+    $('price').textContent='$'+m.last.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    $('change').textContent=(m.change>=0?'+':'')+m.change.toFixed(2)+' ('+m.change_percent+'%) · demo change';
+    $('outlook').textContent=a.classification;$('explanation').textContent=a.explanation;
+    $('sma5').textContent=a.indicators.sma_5;$('sma14').textContent=a.indicators.sma_14;$('rsi').textContent=a.indicators.rsi_14;
+    $('balance').textContent='$'+p.cash_balance.toLocaleString('en-US',{minimumFractionDigits:2});
+    $('updated').textContent='Updated '+new Date(m.updated_at).toLocaleTimeString();
+    const values=m.candles.map(c=>c.close),min=Math.min(...values)-4,max=Math.max(...values)+4;
+    const pts=values.map((v,i)=>[i*700/(values.length-1),205-(v-min)/(max-min)*180]);
+    const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    $('line').setAttribute('d',d);$('area').setAttribute('d',d+' L700 220 L0 220 Z');
+    $('status').textContent='API connected · Demo data loaded successfully.';
+  }catch(e){$('status').textContent='Could not reach the API. Start the backend and open /app/.'}
+}
+$('refresh').addEventListener('click',load);
+$('about').addEventListener('click',()=>alert('Gold Bot AI is an educational market dashboard. Values are demonstration data. It does not provide live quotes, trading signals, financial advice, or broker execution.'));
+load();
+</script></body></html>

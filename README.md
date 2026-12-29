@@ -1,2 +1,63 @@
-# gold-bot-ai
-AI-powered XAUUSD market analysis and trading education platform.
+# Gold Bot AI
+
+A responsive XAUUSD educational market dashboard with technical-indicator explanations, a paper-account demonstration, and optional AI-assisted chart screenshot descriptions.
+
+## Features
+
+- FastAPI backend with health and metadata endpoints.
+- Responsive dashboard at `/app/`.
+- Chart screenshot inspector at `/app/chart-analysis.html`.
+- Optional vision-based descriptions of visible chart structure and legible indicators.
+- Demonstration XAUUSD candles, explicitly labelled as non-live data.
+- SMA 5, SMA 14 and RSI 14 calculations.
+- Illustrative paper account with no real funds.
+- API smoke tests and GitHub Actions workflow.
+
+## Important limitations
+
+The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, or personalised trading advice. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
+
+## Run locally
+
+Use Python 3.11 or newer.
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
+
+On Windows, activate with `.venv\\Scripts\\activate`.
+
+Open:
+
+- Dashboard: http://127.0.0.1:8000/app/
+- Chart inspector: http://127.0.0.1:8000/app/chart-analysis.html
+- API docs: http://127.0.0.1:8000/docs
+- Health: http://127.0.0.1:8000/health
+
+## Enable screenshot explanations
+
+The chart inspector requires a server-side OpenAI API key. Set `AI_API_KEY` in the backend environment. Never put the key in frontend JavaScript or commit it to GitHub.
+
+Example for a local shell:
+
+```bash
+export AI_API_KEY="your-key"
+```
+
+Then restart the backend. Without this key, the chart upload endpoint returns a clear configuration message. API usage may incur charges; check provider pricing before enabling it.
+
+## Tests
+
+From the `backend` directory:
+
+```bash
+pytest -q
+```
+
+## Live market data
+
+Live XAUUSD and USD macro data are not connected yet. A licensed market-data provider and its credentials are required. Do not treat the demonstration series as current prices.
