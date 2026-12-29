@@ -1,0 +1,1 @@
+export async function onRequestPost(){return Response.json({detail:"AI screenshot explanations are not configured on this deployment. The dashboard and demo indicators are available; no chart image is sent or analysed."},{status:503})}
