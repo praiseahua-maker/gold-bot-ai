@@ -3,9 +3,9 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-import math
+import base64
 
-from fastapi import FastAPI
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="Educational XAUUSD market dashboard and paper-trading simulator. No broker execution.",
+    description="Educational XAUUSD market dashboard and chart-image learning assistant. No broker execution.",
     lifespan=lifespan,
 )
 
@@ -137,6 +137,60 @@ async def analysis():
     }
 
 
+@app.post("/api/v1/chart/inspect")
+async def inspect_chart(file: UploadFile = File(...)):
+    """Explain visible chart features for education; does not issue trading instructions."""
+    if file.content_type not in {"image/png", "image/jpeg", "image/webp"}:
+        raise HTTPException(status_code=415, detail="Upload a PNG, JPEG, or WebP chart image.")
+    image_bytes = await file.read()
+    if not image_bytes or len(image_bytes) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Image must be between 1 byte and 5 MB.")
+    if not settings.ai_api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Chart vision is not configured. Add AI_API_KEY to the server environment to enable screenshot explanations.",
+        )
+    try:
+        from openai import AsyncOpenAI
+        client = AsyncOpenAI(api_key=settings.ai_api_key.get_secret_value())
+        encoded = base64.b64encode(image_bytes).decode("ascii")
+        response = await client.responses.create(
+            model="gpt-4.1-mini",
+            input=[{
+                "role": "user",
+                "content": [
+                    {
+                        "type": "input_text",
+                        "text": (
+                            "You are an educational chart-reading assistant focused on XAUUSD. "
+                            "Describe only what is visibly supported by this screenshot: instrument and timeframe "
+                            "if readable, apparent trend/structure, visible support/resistance zones, candle behaviour, "
+                            "and indicators only if their labels and values are legible. Clearly mark uncertainty and "
+                            "missing information. Do not give buy/sell instructions, entry prices, stop-loss or "
+                            "take-profit levels, position sizing, or predictions. Do not invent unreadable values. "
+                            "Finish by stating that a screenshot is incomplete historical context and cannot establish "
+                            "a reliable market outlook by itself."
+                        ),
+                    },
+                    {
+                        "type": "input_image",
+                        "image_url": f"data:{file.content_type};base64,{encoded}",
+                    },
+                ],
+            }],
+        )
+        return {
+            "status": "completed",
+            "mode": "educational_chart_explanation",
+            "analysis": response.output_text,
+            "note": "Visual observations can be incomplete or mistaken. This is not a trading signal or financial advice.",
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Chart analysis service failed. Check the server AI configuration and try again.") from exc
+
+
 @app.get("/api/v1/paper/account")
 async def paper_account():
     return {
@@ -151,10 +205,11 @@ async def paper_account():
 @app.get("/api/v1/meta")
 async def metadata():
     return {
-        "features": ["demo_market_data", "technical_indicators", "educational_analysis", "paper_account"],
+        "features": ["demo_market_data", "technical_indicators", "educational_analysis", "chart_image_explanations", "paper_account"],
         "live_market_data": False,
         "broker_connection": False,
         "order_execution": False,
+        "chart_vision_configured": bool(settings.ai_api_key),
     }
 
 
