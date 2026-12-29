@@ -1,0 +1,1 @@
+Gold Bot AI frontend deployment root. API endpoints are implemented with Cloudflare Pages Functions. Market values are demo data only.
