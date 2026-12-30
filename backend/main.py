@@ -174,6 +174,62 @@ async def inspect_chart(file: UploadFile = File(...)):
         raise HTTPException(status_code=502, detail="Chart analysis service failed. Check the server AI configuration and try again.") from exc
 
 
+@app.post("/api/v1/chart/inspect-multiple")
+async def inspect_multiple_charts(files: list[UploadFile] = File(...)):
+    """Compare multiple chart screenshots for educational observations only."""
+    if not 1 <= len(files) <= 4:
+        raise HTTPException(status_code=400, detail="Upload between one and four chart images.")
+    allowed = {"image/png", "image/jpeg", "image/webp"}
+    content_parts = [{
+        "type": "input_text",
+        "text": (
+            "Review all attached XAUUSD chart screenshots together as one educational chart-reading task. "
+            "For each image, identify the visible instrument and timeframe only if legible. Compare visible "
+            "trend and market structure across screenshots; describe visible support/resistance areas and "
+            "indicators only when readable. Organise under: SCREENSHOT IDENTIFICATION, MULTI-TIMEFRAME "
+            "STRUCTURE, VISIBLE LEVELS, INDICATOR OBSERVATIONS, AGREEMENTS AND CONFLICTS, LIMITATIONS. "
+            "Clearly mark uncertainty. Never invent prices, timeframes, indicators, or data. Do not issue "
+            "buy/sell/wait calls, entry prices, stop-loss or take-profit levels, position sizing, predictions, "
+            "or personalised trading advice. State that screenshots are incomplete historical context."
+        ),
+    }]
+    for upload in files:
+        if upload.content_type not in allowed:
+            raise HTTPException(status_code=415, detail="Use PNG, JPEG, or WebP chart images.")
+        raw = await upload.read()
+        if not raw or len(raw) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Each image must be between 1 byte and 5 MB.")
+        encoded = base64.b64encode(raw).decode("ascii")
+        content_parts.append({
+            "type": "input_image",
+            "image_url": f"data:{upload.content_type};base64,{encoded}",
+        })
+    if not settings.ai_api_key:
+        raise HTTPException(status_code=503, detail="Chart vision is not configured. Add AI_API_KEY to the server environment.")
+    try:
+        from openai import AsyncOpenAI
+        client = AsyncOpenAI(
+            api_key=settings.ai_api_key.get_secret_value(),
+            timeout=settings.request_timeout_seconds,
+            max_retries=1,
+        )
+        response = await client.responses.create(
+            model="gpt-4.1-mini",
+            input=[{"role": "user", "content": content_parts}],
+        )
+        return {
+            "status": "completed",
+            "image_count": len(files),
+            "mode": "educational_multi_chart_review",
+            "analysis": response.output_text,
+            "note": "Visual observations can be incomplete or mistaken. No trading instructions are provided.",
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Multi-chart analysis service failed. Check server AI configuration and try again.") from exc
+
+
 @app.get("/api/v1/paper/account")
 async def paper_account():
     return {
