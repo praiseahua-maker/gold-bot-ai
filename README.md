@@ -41,15 +41,15 @@ Open:
 
 ## Enable screenshot explanations
 
-The chart inspector requires a server-side OpenAI API key. Set `AI_API_KEY` in the backend environment. Never put the key in frontend JavaScript or commit it to GitHub.
+The chart inspector uses Google's Gemini API. Set `GEMINI_API_KEY` in the backend server environment. The backend uses the `gemini-2.5-flash` model by default; change `GEMINI_MODEL` in the server environment if needed. Never put the key in frontend JavaScript or commit it to GitHub.
 
 Example for a local shell:
 
 ```bash
-export AI_API_KEY="your-key"
+export GEMINI_API_KEY="your-gemini-key"
 ```
 
-Then restart the backend. Without this key, the chart upload endpoint returns a clear configuration message. API usage may incur charges; check provider pricing before enabling it.
+Then restart the backend. Without this key, chart screenshot analysis returns a clear configuration message. API usage may incur charges; check Google's current Gemini pricing before enabling it.
 
 ## Tests
 
