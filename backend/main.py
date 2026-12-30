@@ -8,7 +8,6 @@ import base64
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
 
 from config import settings
 
@@ -70,14 +69,6 @@ def rsi(values: list[float], period: int = 14) -> float:
     return round(100 - (100 / (1 + gains / losses)), 1)
 
 
-class PaperPosition(BaseModel):
-    symbol: str = Field(default="XAUUSD", pattern="^XAUUSD$")
-    direction: str = Field(pattern="^(LONG|SHORT)$")
-    quantity: float = Field(gt=0, le=100)
-    open_price: float = Field(gt=0)
-    note: str = Field(default="", max_length=240)
-
-
 @app.get("/")
 async def root():
     return {
@@ -116,26 +107,18 @@ async def market_data():
 async def analysis():
     candles = sample_candles()
     closes = [item["close"] for item in candles]
-    fast, slow = sma(closes, 5), sma(closes, 14)
-    momentum = rsi(closes)
-    if fast > slow and momentum >= 55:
-        outlook = "Bullish momentum"
-        explanation = "The short moving average is above the longer average and RSI shows positive momentum."
-    elif fast < slow and momentum <= 45:
-        outlook = "Bearish momentum"
-        explanation = "The short moving average is below the longer average and RSI shows negative momentum."
-    else:
-        outlook = "Mixed / neutral"
-        explanation = "The indicators do not show strong agreement. Review more data before drawing conclusions."
     return {
         "symbol": "XAUUSD",
         "feed": "DEMO DATA — NOT LIVE",
-        "classification": outlook,
-        "explanation": explanation,
-        "indicators": {"sma_5": fast, "sma_14": slow, "rsi_14": momentum},
-        "educational_note": "Indicators describe historical demo data. They are not forecasts or trade instructions.",
+        "summary": "Indicator calculations for the fixed demonstration series.",
+        "explanation": (
+            f"SMA 5 is {sma(closes, 5):.2f}; SMA 14 is {sma(closes, 14):.2f}; "
+            f"RSI 14 is {rsi(closes):.1f}. These calculations describe sample data only. "
+            "They are not current market measurements, forecasts, or instructions."
+        ),
+        "indicators": {"sma_5": sma(closes, 5), "sma_14": sma(closes, 14), "rsi_14": rsi(closes)},
+        "educational_note": "No live quote feed is connected.",
     }
-
 
 @app.post("/api/v1/chart/inspect")
 async def inspect_chart(file: UploadFile = File(...)):
