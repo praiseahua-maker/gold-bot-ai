@@ -6,7 +6,7 @@ A responsive XAUUSD educational market dashboard with technical-indicator explan
 
 - FastAPI backend with health and metadata endpoints.
 - Responsive dashboard at `/app/`.
-- Chart screenshot inspector at `/app/chart-analysis.html`.
+- Multi-chart screenshot review at `/app/chart-analysis.html` (up to four images in one request).\n- USD account-balance display context saved locally until changed; not used for trade sizing.
 - Optional vision-based descriptions of visible chart structure and legible indicators.
 - Demonstration XAUUSD candles, explicitly labelled as non-live data.
 - SMA 5, SMA 14 and RSI 14 calculations over a clearly labelled demonstration series.
@@ -15,7 +15,7 @@ A responsive XAUUSD educational market dashboard with technical-indicator explan
 
 ## Important limitations
 
-The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, personalised trading advice, or broker actions. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
+The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, personalised trading advice, or broker actions. The account-balance field is display context only. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
 
 ## Run locally
 
