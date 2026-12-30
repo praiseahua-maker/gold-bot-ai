@@ -2,7 +2,7 @@ name: tests
 
 on:
   push:
-    branches: ["main", "complete-paper-trading-app"]
+    branches: ["main", "complete-paper-trading-app", "ui-multi-chart-balance-review"]
   pull_request:
     branches: ["main"]
 
