@@ -20,7 +20,7 @@ def test_demo_market_data_is_labelled():
 
 def test_analysis_has_indicators():
     data = client.get("/api/v1/analysis/xauusd").json()
-    assert data["classification"] in {"Bullish momentum", "Bearish momentum", "Mixed / neutral"}
+    assert data["summary"] == "Indicator calculations for the fixed demonstration series."
     assert set(data["indicators"]) == {"sma_5", "sma_14", "rsi_14"}
 
 
