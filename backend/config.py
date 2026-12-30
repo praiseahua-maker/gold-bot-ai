@@ -36,7 +36,9 @@ class Settings(BaseSettings):
 
     market_data_api_key: SecretStr | None = None
 
-    ai_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+
+    gemini_model: str = "gemini-2.5-flash"
 
     request_timeout_seconds: float = Field(
         default=15.0,
