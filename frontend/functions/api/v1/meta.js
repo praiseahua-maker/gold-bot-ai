@@ -1,1 +1,0 @@
-export async function onRequestGet(){return Response.json({features:["demo_market_data","technical_indicators","educational_analysis","chart_image_explanations","paper_account"],live_market_data:false,broker_connection:false,order_execution:false,chart_vision_configured:false})}
