@@ -9,13 +9,13 @@ A responsive XAUUSD educational market dashboard with technical-indicator explan
 - Chart screenshot inspector at `/app/chart-analysis.html`.
 - Optional vision-based descriptions of visible chart structure and legible indicators.
 - Demonstration XAUUSD candles, explicitly labelled as non-live data.
-- SMA 5, SMA 14 and RSI 14 calculations.
+- SMA 5, SMA 14 and RSI 14 calculations over a clearly labelled demonstration series.
 - Illustrative paper account with no real funds.
 - API smoke tests and GitHub Actions workflow.
 
 ## Important limitations
 
-The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, or personalised trading advice. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
+The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, personalised trading advice, or broker actions. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
 
 ## Run locally
 
