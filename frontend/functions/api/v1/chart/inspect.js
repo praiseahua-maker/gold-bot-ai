@@ -57,8 +57,24 @@ export async function onRequestPost({ request, env }) {
 
     const payload = await upstream.json();
     if (!upstream.ok) {
+      const googleStatus = typeof payload?.error?.status === "string"
+        ? payload.error.status
+        : "UNKNOWN";
+      const googleCode = Number.isInteger(payload?.error?.code)
+        ? payload.error.code
+        : upstream.status;
+      // Never return the upstream message: it may contain sensitive request details.
       return Response.json({
-        detail: "Gemini returned an error. Check that GEMINI_API_KEY is valid, the selected model is available to your project, and your API quota has not been reached."
+        detail: "Gemini request failed.",
+        provider_status: googleCode,
+        provider_reason: googleStatus,
+        hint: googleCode === 401 || googleCode === 403
+          ? "Check the server-side GEMINI_API_KEY secret and its API permissions."
+          : googleCode === 429
+            ? "The Gemini project quota or rate limit may have been reached."
+            : googleCode === 404
+              ? "The configured Gemini model may not be available to this API key."
+              : "Check the Cloudflare function logs for the request failure."
       }, { status: 502 });
     }
 
