@@ -39,7 +39,7 @@ def test_chart_upload_rejects_non_image():
 
 
 def test_chart_upload_requires_ai_configuration():
-    if settings.ai_api_key:
+    if settings.gemini_api_key:
         return
     response = client.post(
         "/api/v1/chart/inspect",
@@ -66,7 +66,7 @@ def test_multi_chart_upload_limits_number_of_images():
 
 
 def test_multi_chart_upload_requires_ai_configuration():
-    if settings.ai_api_key:
+    if settings.gemini_api_key:
         return
     response = client.post(
         "/api/v1/chart/inspect-multiple",
