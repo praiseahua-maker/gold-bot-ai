@@ -41,7 +41,7 @@ Open:
 
 ## Enable screenshot explanations
 
-The chart inspector uses Google's Gemini API. Set `GEMINI_API_KEY` in the backend server environment. The backend uses the `gemini-2.5-flash` model by default; change `GEMINI_MODEL` in the server environment if needed. Never put the key in frontend JavaScript or commit it to GitHub.
+The chart inspector uses Google's Gemini API. For the FastAPI deployment, set `GEMINI_API_KEY` in the backend server environment. For Cloudflare Pages, add `GEMINI_API_KEY` under **Workers & Pages → your Pages project → Settings → Variables and Secrets** as an encrypted secret, then redeploy. Both implementations default to `gemini-2.5-flash`; set `GEMINI_MODEL` as a server-side environment variable to change it. Never put the key in frontend JavaScript or commit it to GitHub.
 
 Example for a local shell:
 
