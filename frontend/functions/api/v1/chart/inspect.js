@@ -46,11 +46,11 @@ export async function onRequestPost({ request, env }) {
               {
                 text: "Act as Lucky, a careful XAUUSD chart-reading assistant. Compare Screenshot 01 and Screenshot 02 and return a concise, well-organised explanation using these headings: INSTRUMENT AND TIMEFRAMES; MARKET STRUCTURE; CANDLESTICK EVIDENCE; SUPPORT AND RESISTANCE; INDICATORS; COMPARISON BETWEEN SCREENSHOTS; LIMITATIONS. Only report details that are actually legible. For candlesticks, identify recognisable formations only when the required candles are clearly visible; explain the evidence rather than merely naming a pattern. For structure, describe visible swing highs/lows, ranges, breaks or retests only when supported. For indicators, read values only if their names and values are visible; never estimate hidden values. State when the screenshots show different timeframes or possibly different moments. Distinguish observations from interpretations. Do not invent prices, timestamps, indicator values, volume, or missing context. Do not produce trade recommendations, directional calls, entry/exit levels, stop-loss/take-profit levels, position sizing, forecasts, or broker instructions. End with a short list of what additional chart information would be needed for a more reliable educational explanation. Use plain text, readable headings, and concise paragraphs."
               },
-              { inline_data: { mime_type: first.type, data: image1 } },
-              { inline_data: { mime_type: second.type, data: image2 } }
+              { inlineData: { mimeType: first.type, data: image1 } },
+              { inlineData: { mimeType: second.type, data: image2 } }
             ]
           }],
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1200 }
+          generationConfig: { temperature: 0.2, maxOutputTokens: 1600 }
         })
       }
     );
