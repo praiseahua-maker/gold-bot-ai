@@ -215,7 +215,7 @@ async def inspect_multiple_charts(files: list[UploadFile] = File(...)):
             "status": "completed",
             "image_count": len(files),
             "mode": "educational_multi_chart_review",
-            "analysis": response.output_text,
+            "analysis": response.text or "",
             "note": "Visual observations can be incomplete or mistaken. No trading instructions are provided.",
         }
     except HTTPException:
