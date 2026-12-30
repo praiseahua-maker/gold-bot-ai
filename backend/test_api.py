@@ -39,10 +39,37 @@ def test_chart_upload_rejects_non_image():
 
 
 def test_chart_upload_requires_ai_configuration():
-    if settings.ai_api_key:
+    if settings.gemini_api_key:
         return
     response = client.post(
         "/api/v1/chart/inspect",
         files={"file": ("chart.png", b"fake png bytes", "image/png")},
+    )
+    assert response.status_code == 503
+
+
+def test_multi_chart_upload_rejects_non_image():
+    response = client.post(
+        "/api/v1/chart/inspect-multiple",
+        files=[("files", ("notes.txt", b"not an image", "text/plain"))],
+    )
+    assert response.status_code == 415
+
+
+def test_multi_chart_upload_limits_number_of_images():
+    files = [
+        ("files", (f"chart-{index}.png", b"fake png bytes", "image/png"))
+        for index in range(5)
+    ]
+    response = client.post("/api/v1/chart/inspect-multiple", files=files)
+    assert response.status_code == 400
+
+
+def test_multi_chart_upload_requires_ai_configuration():
+    if settings.gemini_api_key:
+        return
+    response = client.post(
+        "/api/v1/chart/inspect-multiple",
+        files=[("files", ("chart.png", b"fake png bytes", "image/png"))],
     )
     assert response.status_code == 503

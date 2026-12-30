@@ -31,8 +31,9 @@ export async function onRequestPost({ request, env }) {
     };
     const [image1, image2] = await Promise.all([toBase64(first), toBase64(second)]);
 
+    const model = env.GEMINI_MODEL || "gemini-2.5-flash";
     const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
       {
         method: "POST",
         headers: {

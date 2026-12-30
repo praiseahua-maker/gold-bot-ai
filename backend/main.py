@@ -128,50 +128,100 @@ async def inspect_chart(file: UploadFile = File(...)):
     image_bytes = await file.read()
     if not image_bytes or len(image_bytes) > 5 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Image must be between 1 byte and 5 MB.")
-    if not settings.ai_api_key:
+    if not settings.gemini_api_key:
         raise HTTPException(
             status_code=503,
-            detail="Chart vision is not configured. Add AI_API_KEY to the server environment to enable screenshot explanations.",
+            detail="Gemini chart vision is not configured. Add GEMINI_API_KEY to the server environment.",
         )
     try:
-        from openai import AsyncOpenAI
-        client = AsyncOpenAI(api_key=settings.ai_api_key.get_secret_value())
-        encoded = base64.b64encode(image_bytes).decode("ascii")
-        response = await client.responses.create(
-            model="gpt-4.1-mini",
-            input=[{
-                "role": "user",
-                "content": [
-                    {
-                        "type": "input_text",
-                        "text": (
-                            "You are an educational chart-reading assistant focused on XAUUSD. "
-                            "Describe only what is visibly supported by this screenshot: instrument and timeframe "
-                            "if readable, apparent trend/structure, visible support/resistance zones, candle behaviour, "
-                            "and indicators only if their labels and values are legible. Clearly mark uncertainty and "
-                            "missing information. Do not give buy/sell instructions, entry prices, stop-loss or "
-                            "take-profit levels, position sizing, or predictions. Do not invent unreadable values. "
-                            "Finish by stating that a screenshot is incomplete historical context and cannot establish "
-                            "a reliable market outlook by itself."
-                        ),
-                    },
-                    {
-                        "type": "input_image",
-                        "image_url": f"data:{file.content_type};base64,{encoded}",
-                    },
-                ],
-            }],
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        prompt = (
+            "You are an educational chart-reading assistant focused on XAUUSD. "
+            "Describe only what is visibly supported by this screenshot: instrument and timeframe "
+            "if readable, apparent trend/structure, visible support/resistance zones, candle behaviour, "
+            "and indicators only if their labels and values are legible. Clearly mark uncertainty and "
+            "missing information. Do not give buy/sell instructions, entry prices, stop-loss or "
+            "take-profit levels, position sizing, or predictions. Do not invent unreadable values. "
+            "Finish by stating that a screenshot is incomplete historical context and cannot establish "
+            "a reliable market outlook by itself."
+        )
+        response = await client.aio.models.generate_content(
+            model=settings.gemini_model,
+            contents=[
+                prompt,
+                types.Part.from_bytes(data=image_bytes, mime_type=file.content_type),
+            ],
         )
         return {
             "status": "completed",
             "mode": "educational_chart_explanation",
-            "analysis": response.output_text,
+            "analysis": response.text,
             "note": "Visual observations can be incomplete or mistaken. This is not a trading signal or financial advice.",
         }
     except HTTPException:
         raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Chart analysis service failed. Check the server AI configuration and try again.") from exc
+
+
+@app.post("/api/v1/chart/inspect-multiple")
+async def inspect_multiple_charts(files: list[UploadFile] = File(...)):
+    """Compare multiple chart screenshots for educational observations only."""
+    if not 1 <= len(files) <= 4:
+        raise HTTPException(status_code=400, detail="Upload between one and four chart images.")
+    allowed = {"image/png", "image/jpeg", "image/webp"}
+    content_parts = [{
+        "type": "input_text",
+        "text": (
+            "Review all attached XAUUSD chart screenshots together as one educational chart-reading task. "
+            "For each image, identify the visible instrument and timeframe only if legible. Compare visible "
+            "trend and market structure across screenshots; describe visible support/resistance areas and "
+            "indicators only when readable. Organise under: SCREENSHOT IDENTIFICATION, MULTI-TIMEFRAME "
+            "STRUCTURE, VISIBLE LEVELS, INDICATOR OBSERVATIONS, AGREEMENTS AND CONFLICTS, LIMITATIONS. "
+            "Clearly mark uncertainty. Never invent prices, timeframes, indicators, or data. Do not issue "
+            "buy/sell/wait calls, entry prices, stop-loss or take-profit levels, position sizing, predictions, "
+            "or personalised trading advice. State that screenshots are incomplete historical context."
+        ),
+    }]
+    for upload in files:
+        if upload.content_type not in allowed:
+            raise HTTPException(status_code=415, detail="Use PNG, JPEG, or WebP chart images.")
+        raw = await upload.read()
+        if not raw or len(raw) > 5 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Each image must be between 1 byte and 5 MB.")
+        encoded = base64.b64encode(raw).decode("ascii")
+        content_parts.append({
+            "type": "input_image",
+            "image_url": f"data:{upload.content_type};base64,{encoded}",
+        })
+    if not settings.gemini_api_key:
+        raise HTTPException(status_code=503, detail="Gemini chart vision is not configured. Add GEMINI_API_KEY to the server environment.")
+    try:
+        from google import genai
+        from google.genai import types
+        client = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        prompt = content_parts[0]["text"]
+        image_parts = [
+            types.Part.from_bytes(data=base64.b64decode(part["image_url"].split(",", 1)[1]), mime_type=part["image_url"].split(";", 1)[0].split(":", 1)[1])
+            for part in content_parts[1:]
+        ]
+        response = await client.aio.models.generate_content(
+            model=settings.gemini_model,
+            contents=[prompt, *image_parts],
+        )
+        return {
+            "status": "completed",
+            "image_count": len(files),
+            "mode": "educational_multi_chart_review",
+            "analysis": response.text or "",
+            "note": "Visual observations can be incomplete or mistaken. No trading instructions are provided.",
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Multi-chart analysis service failed. Check server AI configuration and try again.") from exc
 
 
 @app.get("/api/v1/paper/account")
@@ -192,7 +242,7 @@ async def metadata():
         "live_market_data": False,
         "broker_connection": False,
         "order_execution": False,
-        "chart_vision_configured": bool(settings.ai_api_key),
+        "chart_vision_configured": bool(settings.gemini_api_key),
     }
 
 

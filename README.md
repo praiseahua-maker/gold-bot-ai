@@ -6,7 +6,8 @@ A responsive XAUUSD educational market dashboard with technical-indicator explan
 
 - FastAPI backend with health and metadata endpoints.
 - Responsive dashboard at `/app/`.
-- Chart screenshot inspector at `/app/chart-analysis.html`.
+- Multi-chart screenshot review at `/app/chart-analysis.html` (up to four images in one request).
+- USD account-balance display context saved locally until changed; not used for trade sizing.
 - Optional vision-based descriptions of visible chart structure and legible indicators.
 - Demonstration XAUUSD candles, explicitly labelled as non-live data.
 - SMA 5, SMA 14 and RSI 14 calculations over a clearly labelled demonstration series.
@@ -15,7 +16,7 @@ A responsive XAUUSD educational market dashboard with technical-indicator explan
 
 ## Important limitations
 
-The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, personalised trading advice, or broker actions. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
+The included market series is fictional demonstration data. It is not a live quote feed. The application does not connect to a broker or execute trades. The screenshot assistant provides educational visual observations only; it does not provide buy/sell instructions, entry prices, stop-loss or take-profit levels, personalised trading advice, or broker actions. The account-balance field is display context only. Image interpretation can be incomplete or incorrect. No accuracy or profit level is guaranteed.
 
 ## Run locally
 
@@ -40,15 +41,15 @@ Open:
 
 ## Enable screenshot explanations
 
-The chart inspector requires a server-side OpenAI API key. Set `AI_API_KEY` in the backend environment. Never put the key in frontend JavaScript or commit it to GitHub.
+The chart inspector uses Google's Gemini API. For the FastAPI deployment, set `GEMINI_API_KEY` in the backend server environment. For Cloudflare Pages, add `GEMINI_API_KEY` under **Workers & Pages → your Pages project → Settings → Variables and Secrets** as an encrypted secret, then redeploy. Both implementations default to `gemini-2.5-flash`; set `GEMINI_MODEL` as a server-side environment variable to change it. Never put the key in frontend JavaScript or commit it to GitHub.
 
 Example for a local shell:
 
 ```bash
-export AI_API_KEY="your-key"
+export GEMINI_API_KEY="your-gemini-key"
 ```
 
-Then restart the backend. Without this key, the chart upload endpoint returns a clear configuration message. API usage may incur charges; check provider pricing before enabling it.
+Then restart the backend. Without this key, chart screenshot analysis returns a clear configuration message. API usage may incur charges; check Google's current Gemini pricing before enabling it.
 
 ## Tests
 
